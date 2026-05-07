@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salma Bassem | The Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #d4af37; --red: #ff4d4d; --green: #2ecc71; --dark: #050505; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        
+        body { 
+            background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)), url('https://wallpaperaccess.com/full/2566045.jpg'); 
+            background-size: cover; background-position: center; background-attachment: fixed;
+            color: white; min-height: 100vh; display: flex; justify-content: center; align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: rgba(10, 10, 10, 0.95); border: 1px solid var(--gold);
+            padding: 40px; border-radius: 20px; text-align: center; width: 90%; max-width: 800px;
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.15); position: relative;
+        }
+
+        /* الصفحة 1: تسجيل الدخول */
+        .jana-header { font-size: 2rem; color: var(--gold); margin-bottom: 30px; text-shadow: 0 0 10px rgba(212, 175, 55, 0.3); }
+        input[type="password"] {
+            width: 80%; padding: 15px; border-radius: 10px; border: 1px solid var(--gold);
+            background: rgba(255,255,255,0.05); color: white; text-align: center; font-size: 1.2rem; margin-bottom: 25px; outline: none;
+        }
+        .btn-group { display: flex; gap: 15px; justify-content: center; }
+        .btn { padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-green { background: var(--green); color: white; }
+        .btn-red { background: var(--red); color: white; }
+
+        /* تلميح الباسورد */
+        #hint-modal {
+            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #151515; border: 2px solid var(--gold); padding: 30px; border-radius: 15px;
+            z-index: 100; width: 300px; box-shadow: 0 0 100px #000;
+        }
+        .close-hint { position: absolute; top: 10px; right: 15px; cursor: pointer; color: var(--red); }
+
+        /* الصفحة 2: الصورة والكلام */
+        #page-2, #page-3 { display: none; opacity: 0; transition: 0.8s; }
+        .profile-section { display: flex; align-items: center; gap: 40px; text-align: right; }
+        .user-img { width: 280px; height: 280px; border-radius: 20px; border: 2px solid var(--gold); object-fit: cover; box-shadow: 0 0 20px var(--gold); }
+        .love-text { font-size: 1.5rem; line-height: 1.8; flex: 1; }
+
+        /* الصفحة 3: الشات */
+        .chat-header { color: var(--gold); font-size: 1.6rem; margin-bottom: 15px; }
+        textarea { 
+            width: 100%; height: 150px; background: rgba(255,255,255,0.03); 
+            border: 1px solid var(--gold); border-radius: 12px; color: white; 
+            padding: 20px; resize: none; margin-bottom: 20px; font-size: 1.1rem; outline: none;
+        }
+
+        @media (max-width: 700px) { .profile-section { flex-direction: column-reverse; text-align: center; } }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="https://files.catbox.moe/3x0al8.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container" id="page-1">
+        <h1 class="jana-header">SALMA BASSEM : WELCOME TO THE GAME</h1>
+        <input type="password" id="passInput" placeholder="خمني الباسورد؟">
+        <div class="btn-group">
+            <button class="btn btn-green" onclick="checkPass()">شاطره انك فاكره</button>
+            <button class="btn btn-red" onclick="showHint()">تلميح للباسورد</button>
+        </div>
+        <div id="hint-modal">
+            <i class="fas fa-times close-hint" onclick="closeHint()"></i>
+            <p>الباسورد يوم مميز بينا وبس كدا 😉</p>
+        </div>
+    </div>
+
+    <div class="container" id="page-2">
+        <div class="profile-section">
+            <div class="love-text">
+                <p>الواحد شاف بنات كتير وقليل بس مشافش حلويات كدا بصراحه ❤️✨</p>
+                <button class="btn btn-green" style="margin-top: 30px;" onclick="goToPage(3)">كمل</button>
+            </div>
+            <img src="https://files.catbox.moe/wfml6r.png" class="user-img">
+        </div>
+    </div>
+
+    <div class="container" id="page-3">
+        <h2 class="chat-header">تقيمك للموقع هنا وأي رسالة فـ دماغك ابعتيها هنا</h2>
+        <form id="contact-form" action="https://formspree.io/f/mahmoudaker95gmail.com" method="POST">
+            <textarea name="message" id="userMsg" placeholder="اكتبي اللي في قلبك هنا..." required></textarea>
+            <button type="submit" class="btn btn-green">إرسال الرسالة</button>
+        </form>
+        <div id="status" style="margin-top: 15px; color: var(--gold);"></div>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+
+        function checkPass() {
+            const pass = document.getElementById('passInput').value;
+            music.play().catch(() => {}); // تشغيل الأغنية لوب
+            if(pass === "25-8-2024") {
+                goToPage(2);
+            } else {
+                alert("الباسورد غلط.. ركزي يا سلمى!");
+            }
+        }
+
+        function showHint() { document.getElementById('hint-modal').style.display = 'block'; }
+        function closeHint() { document.getElementById('hint-modal').style.display = 'none'; }
+
+        function goToPage(num) {
+            document.querySelectorAll('.container').forEach(c => { c.style.display = 'none'; c.style.opacity = '0'; });
+            const next = document.getElementById('page-' + num);
+            next.style.display = 'block';
+            setTimeout(() => next.style.opacity = '1', 50);
+        }
+
+        // لوجيك إرسال الفورم بدون ريفريش
+        const form = document.getElementById("contact-form");
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const status = document.getElementById("status");
+            const data = new FormData(e.target);
+            status.innerHTML = "جاري الإرسال...";
+            
+            fetch(e.target.action, {
+                method: form.method,
+                body: data,
+                headers: { 'Accept': 'application/json' }
+            }).then(response => {
+                if (response.ok) {
+                    status.innerHTML = "وصلت بنجاح يا سلمى ❤️";
+                    form.reset();
+                } else {
+                    status.innerHTML = "حصل مشكلة، جربي تاني!";
+                }
+            }).catch(error => {
+                status.innerHTML = "حصل مشكلة في الشبكة!";
+            });
+        };
+    </script>
+</body>
+</html>
